@@ -1,0 +1,20 @@
+plugins { id 'application' }
+group = 'coursework'
+version = '1.0'
+sourceCompatibility = JavaVersion.VERSION_16
+targetCompatibility = JavaVersion.VERSION_16
+sourceSets { main { java { srcDirs = ['src'] } }; test { java { srcDirs = ['test'] } } }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) { options.release = 16 }
+}
+tasks.named('compileTestJava') { source sourceSets.main.java }
+application { mainClass = 'StegoWindow' }
+tasks.register('verifyStego', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'StegoCodecTest'
+    enableAssertions = true
+}
+tasks.named('check') { dependsOn tasks.named('verifyStego') }
+
